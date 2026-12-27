@@ -1,13 +1,18 @@
 """Append unseen official cs.CV feed items to the checked local archive."""
 from datetime import datetime
 from email.utils import parsedate_to_datetime
+from hashlib import sha256
 from html import unescape
+from pathlib import Path
 from urllib.request import Request, urlopen
+import json
 import re
 import xml.etree.ElementTree as ET
-from archive import KST, clean, iter_papers, store, validate, verify_snapshot
+from archive import KST, atomic_write, clean, encode, iter_papers, store, validate, verify_snapshot
 
 URL = 'https://rss.arxiv.org/rss/cs.CV'
+SUMMARIES = Path('summaries.json')
+BINDINGS = Path('data/summary-versions.json')
 
 
 def parse(xml):
@@ -45,6 +50,30 @@ def merge(rows, items):
     return added
 
 
+def keep_summary_versions(rows, items):
+    """Bind an existing bilingual summary before a newer paper version arrives."""
+    if not items or not SUMMARIES.exists():
+        return
+    incoming = {p['id'] for p in items if p['v'] > 1}
+    if not incoming:
+        return
+    old = {}
+    for p in rows:
+        if p['id'] in incoming:
+            old[p['id']] = max(p['v'], old.get(p['id'], 0))
+    summaries = json.loads(SUMMARIES.read_bytes())
+    bindings = json.loads(BINDINGS.read_bytes()) if BINDINGS.exists() else {}
+    for item in items:
+        pid = item['id']
+        if pid not in summaries or pid not in old or item['v'] <= old[pid]:
+            continue
+        # Same canonical JSON and fingerprint as digest(JSON.stringify(pair)) in build.cjs.
+        key = sha256(encode(summaries[pid]).removesuffix(b'\n')).hexdigest()[:16]
+        if bindings.get(pid, {}).get('digest') != key:
+            bindings[pid] = dict(v=old[pid], digest=key)
+    atomic_write(BINDINGS, encode(bindings))
+
+
 def main():
     verify_snapshot()
     with urlopen(Request(URL, headers={'User-Agent': 'Computer-Vision-Radar/1.0 (github.com/gisbi-kim/arxiv-cv-radar)'}), timeout=60) as r:
@@ -52,6 +81,7 @@ def main():
     rows = list(iter_papers())
     if items and feed < rows[0]['d']:
         raise ValueError('Unexpected stale feed')
+    keep_summary_versions(rows, items)
     added = merge(rows, items)
     store(rows, dict(checked=datetime.now(KST).isoformat(timespec='minutes'), feed=feed))
     verify_snapshot()

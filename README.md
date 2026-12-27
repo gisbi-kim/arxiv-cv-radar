@@ -8,7 +8,7 @@ Explore computer vision and pattern recognition announcements, compare versions 
 
 - **Latest per ID** selects the highest observed version of each arXiv ID before filtering. **All notices** keeps every receipt, including revisions and repeats. The question marks beside scope and announcement type explain the counting rules.
 - Select a title to read the version-specific abstract and TL;DR, open arXiv or its PDF, and compare earlier announcements. A star saves an ID in this browser. It is independent of the selected version.
-- Search matches every whitespace-separated term across the title, abstract, arXiv ID, area, subfield, topic labels and up to five institutions. Matching uses case-insensitive substrings. The PDF body is outside the search index. Type `/` to focus search or use `1`, `2`, `3` for Feed, Saved and Trends.
+- Search covers titles, abstracts, arXiv IDs, topics, available author names, bilingual summaries and up to five institutions per paper. The PDF body is outside the search index. Type `/` to focus search or use the navigation tabs for Feed, Saved, Trends and Map.
 - The address bar preserves searches, pages, filters, charts, rankings, grouping and individual versions. Share a link or use Back and Forward. A Saved link uses the recipient's own collection. Search terms appear in the URL.
 - The default page size is 1,000. The browser remembers the selected size, language and theme. The first 50 results are embedded in the page. Full-text search downloads the relevant months on first use. Filtering to a month or year can reduce the download.
 
@@ -35,6 +35,7 @@ The receipt record determines inclusion, announcement type and day. The launch b
 | [Robotics companion](https://github.com/gisbi-kim/arxiv-ro-radar/tree/437aa8b53dad775675f32bc46eb7371f9e61d956) | Parallel cs.RO site with its own research topics, data and saved papers. |
 | [Computer vision baseline](snapshot.json) | Separate cs.CV corpus, bilingual taxonomy, monthly files, compact feed and on-demand abstracts and author lists. |
 | [Daily collection](data/checked.json) | The daily refresh appends unseen ID/version/type combinations from the official cs.CV feed. It preserves the original snapshot and does not read subsequent Slack messages. |
+| [Summary and map coverage](build.cjs) | A new or revised paper appears in the feed, search and statistics as soon as it passes validation. The bilingual summary and map datasets can be refreshed independently. |
 
 ## How to read the statistics
 
@@ -76,9 +77,11 @@ Open [localhost](http://127.0.0.1:8873/?lang=ko&size=1000&names=group). Test a s
 
 An empty or repeated feed preserves all earlier notices. The [last check](data/checked.json) can be later than the last announcement. If the feed request fails twice or validation fails, the previous site stays live. Check the [scheduled runs](https://github.com/gisbi-kim/arxiv-cv-radar/actions/workflows/pages.yml?query=event%3Aschedule) and retry before the feed rolls over to avoid gaps.
 
-[OpenAlex enrichment](affiliations.py) checks up to 400 recent gaps and rotates through 600 older ones. Each daily run also checks up to 60 missing bylines with [first-page extraction](pdf_affiliations.py) and PyMuPDF 1.27.2. The [checked IDs](pdf-checked.json) prevent repeated downloads. This heuristic can miss scans, unfamiliar institutions and ambiguous affiliation markers. If the PDF step fails, the daily run still validates the archive and publishes the feed.
+[OpenAlex enrichment](affiliations.py) checks up to 800 recent gaps and rotates through 1,200 older ones. Each daily run also tries to resolve up to 120 missing bylines using [arXiv HTML and PDF first pages](pdf_affiliations.py). The [checked IDs](pdf-checked.json) help avoid repeated downloads. This heuristic can miss scans, unfamiliar institutions and ambiguous affiliation markers. If this step fails, the daily run still validates the archive and publishes the feed.
 
-For a manual update, choose **Run workflow** on `main`. Keep **Read the current cs.CV feed** selected to refresh the feed and OpenAlex data. Select the second option to check PDF bylines too. Clear both options to redeploy the committed data unchanged.
+For a manual update, choose **Run workflow** on `main`. Keep **Read the current cs.CV feed** selected to refresh the feed and OpenAlex data. Select the second option to check arXiv HTML and PDF bylines too. Clear both options to redeploy the committed data unchanged.
+
+The daily job uses the existing [bilingual summaries](summaries.json) and [map coordinates](map.json). It does not run the models that generate these files. When a revision arrives, [summary version records](data/summary-versions.json) keep the unchanged summary with the previous version. Until an updated pair is supplied, the revised paper displays a sentence from its own abstract. The map counts only papers with coordinates. A newly mapped paper gains its map link on the next build.
 
 The workflow pins the GitHub Actions it calls to release commits that support Node.js 24. When upgrading an action, update the commit and its version comment together, then run a manual deployment to verify the change.
 

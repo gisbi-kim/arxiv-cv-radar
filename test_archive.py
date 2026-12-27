@@ -1,9 +1,11 @@
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 import archive
+import sync
 from sync import merge, parse
 
 NOTICE = dict(id='2312.01234', d='2024-12-30', t='Visual search', v=1, k='new', b='A short example.')
@@ -21,6 +23,28 @@ def entry(kind='new', v='v1'):
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_summary_stays_with_its_version_across_daily_revisions(self):
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'summaries.json'
+            bindings = Path(tmp) / 'bindings.json'
+            pid = NOTICE['id']
+            rows = [NOTICE]
+            source.write_bytes(archive.encode({pid: ['요약', 'First summary']}))
+            with patch.object(sync, 'SUMMARIES', source), patch.object(sync, 'BINDINGS', bindings):
+                sync.keep_summary_versions(rows, [NOTICE])
+                self.assertFalse(bindings.exists())
+                for v in (2, 3):
+                    next_version = [dict(NOTICE, v=v, k='replace')]
+                    sync.keep_summary_versions(rows, next_version)
+                    rows.extend(next_version)
+                    self.assertEqual(json.loads(bindings.read_bytes())[pid]['v'], 1)
+                original = bindings.read_bytes()
+                sync.keep_summary_versions(rows, next_version)
+                self.assertEqual(bindings.read_bytes(), original)
+                source.write_bytes(archive.encode({pid: ['새 요약', 'Revised summary']}))
+                sync.keep_summary_versions(rows, [dict(NOTICE, v=4, k='replace')])
+                self.assertEqual(json.loads(bindings.read_bytes())[pid]['v'], 3)
+
     def test_empty_day_preserves_history(self):
         day, items = parse(rss())
         self.assertEqual(day, '2024-12-30')

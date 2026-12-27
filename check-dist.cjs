@@ -35,8 +35,12 @@ if(snapshot.authorSearchFile){
   assert.ok(typeof names==='string'&&names.length>0,'Invalid author names for '+id)
  }
 }
+let mapIds
 if(snapshot.mapFile){
  const m=load(snapshot.mapFile)
+ mapIds=new Set(m.ids)
+ assert.equal(mapIds.size,m.ids.length)
+ assert.equal(snapshot.mapCount,mapIds.size)
  assert.match(m.model,/^Qwen3-Embedding-/)
  assert.equal(m.ids.length*2,m.xy.length)
  assert.equal(m.ids.length,m.nn.length)
@@ -83,10 +87,11 @@ for(const chunk of snapshot.files){
  assert.equal(rows.length,chunk.count)
  assert.equal(raw.length,rows.length)
  assert.equal(details.length,rows.length)
- for(const [i,[id,dd,v,k,t,titleHtml,g,sub,tags,summary,briefHtml,current]] of rows.entries()){
+ for(const [i,[id,dd,v,k,t,titleHtml,g,sub,tags,summary,briefHtml,current,unmapped]] of rows.entries()){
   const p=JSON.parse(raw[i])
   const [b,bodyHtml]=details[i]
   assert.deepEqual(p,{id,d:chunk.period+'-'+dd,t,v,k:snapshot.kinds[k],b})
+  assert.equal(!!unmapped,!!mapIds&&!mapIds.has(id))
   assert.ok(snapshot.fields[g]?.[sub])
   assert.ok(new Set(tags).size===tags.length&&tags.every(t=>snapshot.tags[t]))
   assert.ok(briefHtml||(summary&&b.includes(summary)))
@@ -106,6 +111,8 @@ for(const chunk of snapshot.files){
    assert.equal(a.id,id)
    assert.equal(a.g,g)
    assert.equal(a.sub,sub)
+   assert.equal(!!a.unmapped,!!unmapped)
+   assert.deepEqual(a.tldr,summaryMap[id+'v'+v]??(current?summaryMap[id]:undefined))
   }
   n++
  }
@@ -118,4 +125,6 @@ for(const key of versions){
  assert.ok(latest.get(id)>=+v)
 }
 for(const id in orgs)assert.ok(ids.has(id))
+for(const id of mapIds||[])assert.ok(ids.has(id),'Unknown map ID '+id)
+for(const id in summaryMap)assert.ok(ids.has(id)||versions.has(id),'Unknown summary ID '+id)
 console.log('Verified',n,'notices,',versions.size,'versions,',topCount,'paper IDs and',bylines.size,'institution bylines.')

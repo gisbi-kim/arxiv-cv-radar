@@ -425,11 +425,16 @@ function updateMapInspector(){
  const isFiltered=shown<total
  const selIdx=mapSelectedId?mapById.get(mapSelectedId):null
  if(selIdx==null){
+  if(!shown&&mapState.rows?.length){
+   box.innerHTML='<div class="map-empty">'+L('현재 결과에 지도 좌표가 있는 논문이 없습니다.','None of these papers have map coordinates yet.')+
+    '<p>'+btn(L('피드에서 보기','View in feed'),'view=0;render()',false,'btn')+'</p></div>'
+   return
+  }
   if(isFiltered&&mapState.rows?.length){
    const qText=$('searchInput')?.value?.trim()||''
    const seen=new Set(),dedup=[]
    for(const rp of mapState.rows){
-    if(seen.has(rp.id))continue
+    if(rp.unmapped||seen.has(rp.id))continue
     seen.add(rp.id)
     dedup.push(rp)
    }
@@ -566,13 +571,15 @@ function bindMapEvents(){
 
 async function renderMap(rows){
  mapState.rows=rows
- mapState.activeIds=new Set(rows.map(p=>p.id))
+ const missing=new Set()
+ mapState.activeIds=new Set()
+ for(const p of rows)(p.unmapped?missing:mapState.activeIds).add(p.id)
  mapState.paperById=mapPaperLookup()
  if(!data.mapFile){
   $('list').innerHTML='<div class="empty-cell">'+L('임베딩 지도 데이터가 아직 준비되지 않았습니다.','Embedding map data is not available yet.')+'</div>'
   return
  }
- const total=mapData?mapData.ids.length:data.latest.total
+ const total=mapData?.ids.length??data.mapCount
  const shown=mapState.activeIds.size
  const isFiltered=mapData?shown<total:false
  const qText=$('searchInput')?.value?.trim()||''
@@ -594,6 +601,7 @@ async function renderMap(rows){
    (shown>0&&shown<total?btn(L('⌖ 결과 맞춤','⌖ Fit'),'mapFitActive()',false,'chip'):'')+
    btn(L('⟲ 전체 보기','⟲ Reset'),'mapResetCam()',false,'chip')+
   '</div>'+
+  (missing.size?btn(L('좌표 없는 논문 '+number(missing.size)+'편 · 피드 보기',number(missing.size)+' without coordinates · View feed'),'view=0;render()',false,'chip'):'')+
   '<span class="map-meta-badge">'+(mapData?.model||'Qwen3-Embedding-4B')+' · '+(mapData?.dim||2560)+'D → UMAP 2D · '+number(shown)+' / '+number(total)+L('편',' papers')+'</span>'+
   '</div>'+
   '<div class="map-workspace">'+
@@ -644,7 +652,7 @@ async function renderMap(rows){
 
 async function renderSimilarInDetail(p){
  const box=$('similarBox')
- if(!box||!data.mapFile)return
+ if(!box||!data.mapFile||p.unmapped)return
  box.innerHTML='<div class="detail-similar"><h3>'+L('하이퍼스페이스 유사 논문 (Qwen3-Embedding)','Similar papers in hyperspace (Qwen3-Embedding)')+'</h3><div class="meta">'+L('유사 논문 불러오는 중…','Loading similar papers…')+'</div></div>'
  const loaded=await loadMap()
  if(!box.isConnected||!loaded)return

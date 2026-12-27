@@ -65,9 +65,9 @@ async function loadArchive(){
   const feeds=workQueue(data.files,4,async(f,i)=>{
    const chunk=await payload(f.index)
    if(chunk.length!==f.count)throw Error('Incomplete index '+f.period)
-   chunks[i]=chunk.map(([id,dd,v,k,t,tHtml,g,sub,tags,summary,briefHtml,current],j)=>({
+   chunks[i]=chunk.map(([id,dd,v,k,t,tHtml,g,sub,tags,summary,briefHtml,current,unmapped],j)=>({
     id,d:f.period+'-'+dd,v,k:data.kinds[k],t,tHtml,g,sub,tags:tags.map(n=>data.tags[n]),summary,briefHtml,
-    current:!!current,idx:f.start+j,file:i,org:null
+    current:!!current,unmapped:!!unmapped,idx:f.start+j,file:i,org:null
    }))
    ready+=f.count
    setProgress(ready,data.notices.total,L('논문 목록','Paper index'))
@@ -75,7 +75,11 @@ async function loadArchive(){
   const [, ,tldrMap]=await Promise.all([feeds,orgs,tldrs])
   const rows=chunks.flat()
   if(rows.length!==data.notices.total||rows.filter(p=>p.current).length!==data.latest.total)throw Error('Incomplete archive')
-  for(const p of rows){p.org=organizations[p.id];if(tldrMap[p.id])p.tldr=tldrMap[p.id]}
+  for(const p of rows){
+   p.org=organizations[p.id]
+   const tldr=tldrMap[p.id+'v'+p.v]||(p.current&&tldrMap[p.id])
+   if(tldr)p.tldr=tldr
+  }
   for(const p of data.first)Object.assign(rows[p.idx],{b:p.b,bHtml:p.bHtml})
   install(rows)
   archiveReady=true
