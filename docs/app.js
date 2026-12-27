@@ -273,7 +273,12 @@ function drawView(n){
  $('sort').selectedIndex=+sort
  const words=parseQuery($('searchInput').value)
  if(archiveReady&&waitForDetails(words,cutoff,n))return
- const filtered=!!(n||rankFilters.length||month||view!==0||kind||days||date||words[0]||group>=0||tag||sort)
+ // The direct map is complete without the archive. Filtered totals always
+ // wait for the full index so a preview can never become a search result.
+ const constrained=!!(n||rankFilters.length||month||kind||days||date||words[0]||group>=0||tag||sort)
+ const directMap=!archiveReady&&data.pointFile&&view===3&&!full&&!constrained&&(!activePaper||$('detail').open)
+ if(!archiveReady&&(!directMap||activePaper))loadArchive()
+ const filtered=constrained||(view!==0&&!directMap)
  const preview=!archiveReady&&!filtered
  const pool=all.filter(p=>(!rankFilters.length||rankFilters.every(e=>hasEntity(p,e)))&&(!month||p.d.startsWith(month))&&(view!==1||saved.has(p.id))&&(!kind||p.k===kind)&&(!days||p.d>=cutoff)&&(!date||date===p.d)&&matchesWords(p,words))
  const inArea=group<0?pool:pool.filter(p=>p.g===group&&(sub<0||p.sub===sub))
@@ -302,6 +307,11 @@ function drawView(n){
  $('rail').innerHTML='<div class="rail-header">'+L('필터','Filters')+btn(L('초기화','Reset'),'reset(view)',false,'link-btn')+'</div>'+areaHeader+'<div class="taxonomy-tree">'+areaButtons+'</div>'+section('<button class="type-trigger" aria-haspopup="dialog" aria-controls="typeHelp" onclick="showTypes()">'+L('공지 유형','Announcement')+' <span aria-hidden="true">?</span></button>',announcementTypes.map(([k])=>btn(k,"kind=kind==='"+k+"'?'':'"+k+"';render()",kind===k)).join(''))+section(L('수집 기간','Period'),[0,7,14,30,90].map(d=>btn(d?d+'d':L('전체','All'),'month=date=\'\';days='+d+';render()',days===d&&!date&&!month)).join(''))+section(L('세부 주제','Topics'),data.tags.filter(k=>preview||topicSet.has(k)).map(k=>btn(k,"tag=tag==='"+k+"'?'':'"+k+"';render()",tag===k)).join(''))
  const total=preview?stats.total:rows.length
  $('count').textContent=!archiveReady&&filtered?L('전체 이력 확인 중…','Checking archive…'):number(total)+(full?L('건',' notices'):L('편',' papers'))
+ if(directMap){
+  $('filters').innerHTML=$('pages').innerHTML=''
+  renderMap(null)
+  return
+ }
  if(!archiveReady&&filtered){
   page=n
   $('filters').innerHTML=''
@@ -422,6 +432,5 @@ function start(snapshot){
   if(['1','2','3','4'].includes(e.key)){view=+e.key-1;render()}
  }
  restoreLink()
- loadArchive()
 }
 start(JSON.parse($('snapshot').textContent))

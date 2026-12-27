@@ -1,3 +1,4 @@
+const makeMapIndex=require('./map-index.cjs')
 const fs=require('node:fs')
 const {createHash}=require('node:crypto')
 const {gzipSync}=require('node:zlib')
@@ -100,7 +101,7 @@ for(const code of regions){
 }
 fs.copyFileSync('node_modules/flag-icons/LICENSE',out+'flags/LICENSE.txt')
 const seed=new Set([...papers.slice(0,50),...unique.slice(0,50)].map(p=>p.id))
-const first=[],files=[],months=[]
+const first=[],files=[],months=[],mapCards=new Map()
 let index=[],bodies=[],period=''
 function flush(){
  if(!index.length)return
@@ -127,8 +128,11 @@ for(const [idx,p] of papers.entries()){
  if(mapFile&&!mapIds.has(p.id)){p.unmapped=true;row.push(1)}
  index.push(row)
  bodies.push(body?[p.b,body]:[p.b])
+ const tldr=summaries[p.id+'v'+p.v]||(p.current&&summaries[p.id])
+ if(p.current&&mapIds.has(p.id)){
+  mapCards.set(p.id,{v:p.v,k:p.k,g:p.g,d:p.d,t:p.t,tHtml:title,summary,tldr})
+ }
  if(seed.has(p.id)){
-  const tldr=summaries[p.id+'v'+p.v]||(p.current&&summaries[p.id])
   first.push({...p,idx,summary,tHtml:title,bHtml:body,org:institutions[p.id],...(tldr?{tldr}:{})})
  }
 }
@@ -146,16 +150,17 @@ const stats=rows=>{
  return {total:rows.length,week,last,counts,children}
 }
 const origin={from:manifest.from_kst,through:manifest.through_kst,notices:manifest.notices,ids:manifest.ids,versions:manifest.versions,days:manifest.days}
-const snapshot={groups,fields,tags,kinds,checked,feed,origin,first,months,files,orgFile,summaryFile,authorSearchFile,...(mapFile?{mapFile,mapCount:mapIds.size}:{}),peopleFiles,latest:stats(unique),notices:stats(papers)}
+const snapshot={groups,fields,tags,kinds,checked,feed,origin,first,months,files,orgFile,summaryFile,authorSearchFile,...(mapFile?{mapFile,...makeMapIndex(coordinates,id=>mapCards.get(id),emit)}:{}),peopleFiles,latest:stats(unique),notices:stats(papers)}
 const safe=JSON.stringify(snapshot).replaceAll('<','\\u003c')
 const scripts=['regions.js','rankings.js','links.js','archive.js','map.js','app.js'].map(doc).join('\n')
 const html=doc('index.html')
+ .replace('<!--MAP-PRELOAD-->',()=>snapshot.pointFile?'<script>'+doc('preload.js').replace('POINT_FILE',snapshot.pointFile)+'</script>':'')
  .replace('<link rel="stylesheet" href="styles.css?v=3">',()=>'<style>'+doc('styles.css')+'</style>')
  .replace('<!--BOOT-->',()=>'<script id="snapshot" type="application/json">'+safe+'</script><script>'+scripts+'</script>')
 if(!html.includes('id="snapshot"')||html.includes('rel="stylesheet"'))throw Error('Check page template')
 fs.writeFileSync(out+'index.html',html)
 // Only remove previously generated, content-addressed files from this build directory.
 for(const f of fs.readdirSync(out)){
- if(/^(?:feed-\d{4}-\d{2}|abstracts-\d{4}-\d{2}|institutions|summaries|author-names|map|authors-\d+)-[a-f0-9]{16}\.json(?:\.gz)?$/.test(f)&&!outputs.has(f.replace(/\.gz$/,'')))fs.unlinkSync(out+f)
+ if(/^(?:feed-\d{4}-\d{2}|abstracts-\d{4}-\d{2}|institutions|summaries|author-names|map|points|cards|authors-\d+)-[a-f0-9]{16}\.json(?:\.gz)?$/.test(f)&&!outputs.has(f.replace(/\.gz$/,'')))fs.unlinkSync(out+f)
 }
 console.log('First page bytes',Buffer.byteLength(html),'papers',unique.length,'notices',papers.length,'months',months.length,'institutions available',entries.length)

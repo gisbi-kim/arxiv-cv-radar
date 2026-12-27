@@ -12,6 +12,14 @@ Explore computer vision and pattern recognition announcements, compare versions 
 - The address bar preserves searches, pages, filters, charts, rankings, grouping and individual versions. Share a link or use Back and Forward. A Saved link uses the recipient's own collection. Search terms appear in the URL.
 - The default page size is 1,000. The browser remembers the selected size, language and theme. The first 50 results are embedded in the page. Full-text search downloads the relevant months on first use. Filtering to a month or year can reduce the download.
 
+## Loading the map
+
+[Open the map](https://gisbi-kim.github.io/arxiv-cv-radar/?lang=ko&view=map&size=1000&names=group). The page size applies to the feed. The unfiltered map shows every paper with coordinates, including papers outside the first page.
+
+[The map build](map-index.cjs) preserves the point order and coordinates in [map.json](map.json). The [early request](docs/preload.js) loads positions, IDs, areas and dates alongside the HTML. A hover loads one block of up to 128 cards. Selecting a paper loads any missing blocks for its neighbors. Filters, full abstracts and other tabs load the archive on demand. If the small files fail, the site can use the full archive and graph. The original graph download is unchanged.
+
+To check a cold load, disable the browser cache and open the link above. The initial network requests should contain the HTML and a single `points-*` file. Check zoom, hover, the six neighbors and the abstract. [The map check](check-map.cjs) compares every generated point and card with the graph and archive, including the gzip copies.
+
 ## Coverage and release history
 
 The [December 26, 2026 baseline](snapshot.json) covers cs.CV announcements received by an RSS subscription channel from December 30, 2024 through December 23, 2026, measured in Korea Standard Time. There were 477 days with notices. This is a record of the subscription's deliveries. Days missing from that subscription may have had arXiv activity.
@@ -61,6 +69,7 @@ node test.cjs
 python archive.py
 node --max-old-space-size=4096 build.cjs
 node check-dist.cjs
+node check-map.cjs
 python -m http.server 8873 --bind 127.0.0.1 --directory dist
 ```
 

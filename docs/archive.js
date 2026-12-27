@@ -54,7 +54,10 @@ async function loadOrganizations(){
   organizations[id]=org
  }
 }
+let archiveLoading=false
 async function loadArchive(){
+ if(archiveReady||archiveLoading)return
+ archiveLoading=true
  try{
   const chunks=new Array(data.files.length)
   let start=0
@@ -90,7 +93,7 @@ async function loadArchive(){
  }catch(error){
   $('progress').hidden=true
   reportError(error,loadArchive)
- }
+ }finally{archiveLoading=false}
 }
 function setProgress(n,total,label){
  const line=$('progress')
