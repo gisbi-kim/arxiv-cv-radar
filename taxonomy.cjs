@@ -40,7 +40,7 @@ const areas=[
   ['확산 · 플로 매칭','Diffusion & flow matching','Diffusion',/diffusion (?:process|model|transformer|prior|sampl|framework)|diffusion.based|latent diffusion|denoising diffusion|flow matching|rectified flow|diffusion probabilistic|\bdiffusion\b|\bdits?\b/i,41],
   ['이미지 생성 · 생성 모델','Generative models','Generative models',/image (?:generat|synthesi|creation)|visual generat|generative (?:model|adversarial|ai|prior)|generating images|generat\w* (?:\w+ ){0,2}images?\b|autoregressive (?:visual|image)|\bgans?\b|\bvaes?\b|image tokeni[sz]|text.to.visual|synthetic image/i,53]
  ]],
- ['비디오 · 동작','Video & motion','#d97706',[
+ ['비디오 · 동작','Video & motion','#ea580c',[
   ['물체 · 포인트 추적','Tracking','Tracking',/object tracking|point tracking|target tracker|visual state track|multiple.object track|target tracking|visual tracking|tracking.any|tracking (?:objects?|points?)|tracklet|motion tracking|multiple object track|visual tracker|\bmot\b/i,84],
   ['광류 · 움직임 추정','Optical flow','Optical flow',/optical flow|scene flow|frame interpolat|motion (?:estimation|compensation|magnification|field)|video interpolat/i,83],
   ['행동 · 활동 인식','Action recognition','Action',/action (?:detection|segmentation|recognition|anticipat|locali[sz]|understanding|classif)|activity (?:recognition|detection|understanding)|human action|temporal action|skeleton.based|activity analysis/i,84],
@@ -48,7 +48,7 @@ const areas=[
   ['시간 구간 · 요약 · 검색','Temporal localization','Video retrieval',/video (?:summari|retriev|grounding|moment|highlight|locali[zs]ation|search)|moment retriev|temporal (?:grounding|reasoning|locali[zs]ation)|highlight detection|text.to.video retrieval|video text retrieval/i,87],
   ['비디오 이해','Video understanding','Video understanding',/video (?:understanding|question|analy|classif|anomaly|reason|recognition|comprehension)|egocentric video|long.video|video.language|video.llm|spatio.temporal|spatiotemporal|video (?:representation|transformer|classification|analysis)|\bvideos?\b/i,43]
  ]],
- ['복원 · 영상처리','Imaging','#0891b2',[
+ ['복원 · 영상처리','Imaging','#06b6d4',[
   ['초해상도','Super-resolution','Super-resolution',/super.resolution|superresolution|image upsampl|video upscal|image upscal|pansharpen/i,85],
   ['복원 · 화질 개선','Image restoration','Restoration',/image (?:restoration|enhancement|denoising|recovery|degradation)|restoring (?:images|videos)|low.light|dehazing|deraining|desnowing|deblur|deconvol|motion blur|reflection removal|shadow removal|video restoration|image de.noising|underwater image enhancement|image cleanup|noise removal/i,84],
   ['색상 · 조명 · HDR','Color & lighting','Color',/colori[zs]ation|color (?:correction|transfer|constancy|reproduction|grading)|high dynamic range|\bhdr\b|white balance|exposure correction|tone mapping|illumination estimat/i,80],
@@ -57,7 +57,7 @@ const areas=[
   ['이벤트 카메라 · 센서','Event cameras & sensors','Event cameras',/event.based (?:camera|sensor|vision|imaging)|event cameras?|neuromorphic vision|single.photon|spiking camera|event streams?|light.field camera|time.of.flight|polarimetric imaging/i,81],
   ['계산 사진 · 역문제','Computational imaging','Computational imaging',/inverse problem|compressive sensing|computational (?:photograph|imaging)|holograph|coded aperture|image fusion|multi.focus|demosaic|image reconstruction|image registration|image filtering|image processing|lensless|image signal process|photometric stereo|imaging system|image stitching|denoising|image alignment/i,60]
  ]],
- ['사람 · 얼굴','People & faces','#9333ea',[
+ ['사람 · 얼굴','People & faces','#c026d3',[
   ['얼굴 인식 · 생체 인증','Face & biometrics','Face recognition',/face (?:recognition|verification|identifi|anti.spoof)|facial (?:recognition|verification|identifi)|biometric|fingerprint|iris recognition|gait recognition|face detection|palmprint|face authentication/i,88],
   ['표정 · 감정 · 시선','Emotion & gaze','Emotion',/emotion|facial expression|micro.expression|affective comput|gaze|eye.tracking|affect recognition|engagement recognition/i,83],
   ['아바타 · 말하는 얼굴','Avatars & talking heads','Avatar',/avatars?|talking (?:head|face|portrait|human)|lip.sync|facial animat|face (?:reenact|animat|synthesi|generat|edit)|human animat|digital human|portrait animat|head avatar|head reconstruction/i,90],
@@ -66,7 +66,7 @@ const areas=[
   ['의류 · 가상 착용','Fashion & try-on','Try-on',/virtual try.on|garment|fashion|cloth simulation|clothing|apparel|outfit|cloth drap/i,86],
   ['사람 · 신원 분석','People & identity','People',/facial|face images?|person re.identification|person search|head pose|human.centric|human perception|face analys|pedestrian (?:behavior|intention)|human behavior|human attention/i,68]
  ]],
- ['의료 · 생명 영상','Medical imaging','#e11d48',[
+ ['의료 · 생명 영상','Medical imaging','#dc2626',[
   ['병리 · 현미경','Pathology & microscopy','Pathology',/patholog|histolog|microscop|whole.slide|tissue section|cell segment|cell track|cell image|nuclei (?:segmentation|detection)|histopath|\bwsi\b/i,98],
   ['안저 · 안과','Ophthalmology','Retina',/retina|fundus|ophthalm|optical coherence tomography|diabetic retinopathy|glaucoma|optic disc/i,97],
   ['수술 · 내시경','Surgery & endoscopy','Surgery',/surgery|surgical|endoscop|colonoscop|laparoscop|polyp|instrument segmentation/i,98],
@@ -75,7 +75,7 @@ const areas=[
   ['질환 · 임상 진단','Clinical diagnosis','Diagnosis',/cancer|tumou?r|disease|diabetes|patient|clinical|lesion|diagnostic imaging|stroke|dermatolog|skin lesion|pulmonary|alzheimer|melanoma|pneumonia|cardia[co]|healthcare|malignant/i,74],
   ['의료 · 생체 영상','Biomedical imaging','Medical',/medical|biomedic|anatomical|brain (?:image|scan|decod|signal|tum)|neuroimag|blood vessel|radiotherapy|radiation therapy|biological imag|dental|fluorescen|electroencephal|\b(?:eeg|ecg|emg)\b|neural decoding|medic(?:ine|al)/i,91]
  ]],
- ['자율주행 · 로봇','Driving & robots','#059669',[
+ ['자율주행 · 로봇','Driving & robots','#16a34a',[
   ['자율주행 · 도로 인지','Autonomous driving','Driving',/autonomous driving|self.driving|autonomous vehicles?|driving scene|driving polic|driving agent|intelligent vehicle|driving system|end.to.end driving|driving world|driver assistance|automated driving|\badas\b/i,94],
   ['BEV · 점유 예측','BEV & occupancy','BEV',/bird.s.eye|bird.eye|\bbev\b|occupancy (?:predict|forecast|mapping|estimat|network)|semantic scene completion|hd map|lane detect|road segmentation|panoptic perception/i,90],
   ['교통 · 궤적 예측','Traffic & forecasting','Traffic',/trajectory (?:forecast|predict)|pedestrian (?:forecast|predict)|traffic (?:sign|signal|forecast|predict|flow|video|accident|surveillance|analy)|vehicle (?:trajectory|track|detect)|road (?:damage|sign|user)|driver (?:monitor|state|behavio)/i,87],
@@ -83,7 +83,7 @@ const areas=[
   ['내비게이션 · 탐색','Visual navigation','Navigation',/visual navigation|vision.and.language navigation|vision.language navigation|object navigation|embodied navigation|\bvln\b|robot navigation|image.goal navigation|autonomous navigation|visual exploration/i,95],
   ['로봇 조작 · 제어','Robotics & manipulation','Robotics',/\brobots?\b|robotic|dexterous|grasping|bimanual|quadruped|humanoid|manipulation polic|motion planning|tactile|haptic|autonomous agent|aerial vehicles?/i,72]
  ]],
- ['원격탐사 · 응용','Applied vision','#a16207',[
+ ['원격탐사 · 응용','Applied vision','#ca8a04',[
   ['원격탐사 · 위성','Remote sensing','Remote sensing',/remote sensing|satellite (?:image|imagery|video|data)|earth observation|synthetic aperture radar|\bsar (?:image|object|target)|geospatial|land (?:cover|use)|aerial (?:image|imagery|scene|object)|change detection|overhead imagery|geolocalization|hyperspectral|multispectral|geographic localization/i,95],
   ['항공 · 해양','Aerial & marine','Aerial',/drone|\buavs?\b|aerial (?:vehicle|view|vision)|underwater|marine (?:image|object|life|animal)|ship detection|maritime|marine debris/i,73],
   ['농업 · 환경','Agriculture & nature','Agriculture',/agricultur|crop (?:yield|mapping|disease)|plant (?:disease|phenotyp|leaf|species)|fruit detect|weed detect|pest detect|livestock|forest (?:fire|cover)|wildfire|wildlife|biodiversity|ecolog|animal (?:pose|behavio|tracking)|species identification|orchard/i,92],
@@ -99,7 +99,7 @@ const areas=[
   ['적응 · 증류 · 최적화','Tuning & optimization','Fine-tuning',/knowledge distill|fine.tun|prompt tun|parameter.efficient|\blora\b|reinforcement learning|pre.training|post.training|preference optimi|gradient descent|loss function|optimization|training dynamics|model merging|transfer learning|prompt learn/i,31],
   ['아키텍처 · 표현 학습','Architecture & features','Representation',/vision transformer|visual backbone|\bvits?\b|visual representation|representation learning|foundation model|vision backbone|convolutional neural|architectur|feature learning|state.space model|feature representations?|implicit neural representation|attention mechanism|\bcnn[s]?\b|graph neural|visual encoder|spiking neural|state.space networks?|foundation vision|image embeddings?|wavelet convolution|attention network|transformers?|feature extraction|deep (?:neural|network)|machine learning|deep learning|neural networks?/i,22]
  ]],
- ['신뢰성 · 평가','Trust & evaluation','#be185d',[
+ ['신뢰성 · 평가','Trust & evaluation','#9f1239',[
   ['위변조 · 딥페이크','Forensics & deepfakes','Deepfake',/deep.?fake|forger(?:y|ies)|image forensic|media forensic|manipulation detect|detect(?:ing|ion of)? (?:ai.generated|generated|fake|synthetic)|(?:fake|synthetic media|ai.generated (?:image|video)s?) (?:detection|detector)|synthetic image detect|tamper(?:ing|ed)|falsified|misinformation|face spoof/i,99],
   ['워터마크 · 출처','Watermarks & provenance','Watermark',/watermark|steganograph|content provenance|image provenance|copyright protection|steganalysis/i,99],
   ['보안 · 프라이버시','Security & privacy','Privacy',/adversarial (?:attack|example|patch|robust|defen)|backdoor|data poisoning|privacy|membership inference|jailbreak|model inversion|robustness to adversarial|face anonymi/i,92],
