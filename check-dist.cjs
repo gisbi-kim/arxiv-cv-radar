@@ -25,6 +25,10 @@ assert.equal(unsafe.test(html),false)
 assert.ok(!manifest.incomplete_preview,'Cannot publish a draft archive')
 const [names,orgs]=load(snapshot.orgFile)
 assert.equal(Object.keys(orgs).length,Object.keys(db).length)
+const summaryMap=snapshot.summaryFile?load(snapshot.summaryFile):{}
+for(const [id,pair] of Object.entries(summaryMap)){
+ assert.ok(Array.isArray(pair)&&pair.length===2&&pair.every(s=>typeof s==='string'&&s.length>0),'Invalid summary for '+id)
+}
 const bylines=new Set()
 for(const [index,file] of snapshot.peopleFiles.entries()){
  for(const [id,i,list] of load(file)){

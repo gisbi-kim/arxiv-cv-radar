@@ -13,6 +13,7 @@ const {checked,feed}=JSON.parse(read('data/checked.json'))
 const allMonths=fs.readdirSync('data/papers').filter(name=>/^\d{4}-\d\d\.jsonl$/.test(name)).sort().reverse()
 const papers=allMonths.flatMap(name=>read('data/papers/'+name).trim().split('\n').map(s=>JSON.parse(s)))
 const institutions=JSON.parse(read('affiliations.json'))
+const summaries=fs.existsSync('summaries.json')?JSON.parse(read('summaries.json')):{}
 const kinds=['new','cross','replace','replace-cross']
 const tags=groups.flatMap(g=>Object.keys(g[3]))
 const tagIDs=new Map(tags.map((value,i)=>[value,i]))
@@ -73,6 +74,7 @@ for(const [id,org] of entries){
  delete org.people
 }
 const orgFile=emit('institutions',[orgNames,links])
+const summaryFile=emit('summaries',summaries)
 const peopleFiles=bylines.map((items,i)=>emit('authors-'+i,items))
 for(const code of regions){
  if(!/^[A-Z]{2}$/.test(code))throw Error('Invalid region code')
@@ -106,7 +108,7 @@ for(const [idx,p] of papers.entries()){
  const row=[p.id,p.d.slice(-2),p.v,kinds.indexOf(p.k),p.t,title,p.g,p.sub,p.tags.map(t=>tagIDs.get(t)),summary,p.briefHtml||null,+p.current]
  index.push(row)
  bodies.push(body?[p.b,body]:[p.b])
- if(seed.has(p.id))first.push({...p,idx,summary,tHtml:title,bHtml:body,org:institutions[p.id]})
+ if(seed.has(p.id))first.push({...p,idx,summary,tHtml:title,bHtml:body,org:institutions[p.id],...(Array.isArray(summaries[p.id])&&summaries[p.id].length===2?{tldr:summaries[p.id]}:{})})
 }
 flush()
 const start=new Date(Date.parse(checked.slice(0,10))-6*86400000).toISOString().slice(0,10)
@@ -122,7 +124,7 @@ const stats=rows=>{
  return {total:rows.length,week,last,counts,children}
 }
 const origin={from:manifest.from_kst,through:manifest.through_kst,notices:manifest.notices,ids:manifest.ids,versions:manifest.versions,days:manifest.days}
-const snapshot={groups,fields,tags,kinds,checked,feed,origin,first,months,files,orgFile,peopleFiles,latest:stats(unique),notices:stats(papers)}
+const snapshot={groups,fields,tags,kinds,checked,feed,origin,first,months,files,orgFile,summaryFile,peopleFiles,latest:stats(unique),notices:stats(papers)}
 const safe=JSON.stringify(snapshot).replaceAll('<','\\u003c')
 const scripts=['regions.js','rankings.js','links.js','archive.js','app.js'].map(doc).join('\n')
 const html=doc('index.html')
@@ -132,6 +134,6 @@ if(!html.includes('id="snapshot"')||html.includes('rel="stylesheet"'))throw Erro
 fs.writeFileSync(out+'index.html',html)
 // Only remove previously generated, content-addressed files from this build directory.
 for(const f of fs.readdirSync(out)){
- if(/^(?:feed-\d{4}-\d{2}|abstracts-\d{4}-\d{2}|institutions|authors-\d+)-[a-f0-9]{16}\.json(?:\.gz)?$/.test(f)&&!outputs.has(f.replace(/\.gz$/,'')))fs.unlinkSync(out+f)
+ if(/^(?:feed-\d{4}-\d{2}|abstracts-\d{4}-\d{2}|institutions|summaries|authors-\d+)-[a-f0-9]{16}\.json(?:\.gz)?$/.test(f)&&!outputs.has(f.replace(/\.gz$/,'')))fs.unlinkSync(out+f)
 }
 console.log('First page bytes',Buffer.byteLength(html),'papers',unique.length,'notices',papers.length,'months',months.length,'institutions available',entries.length)

@@ -58,6 +58,7 @@ async function loadArchive(){
   for(const f of data.files){f.start=start;start+=f.count}
   let ready=0
   const orgs=loadOrganizations()
+  const tldrs=data.summaryFile?payload(data.summaryFile):Promise.resolve({})
   const feeds=workQueue(data.files,4,async(f,i)=>{
    const chunk=await payload(f.index)
    if(chunk.length!==f.count)throw Error('Incomplete index '+f.period)
@@ -68,10 +69,10 @@ async function loadArchive(){
    ready+=f.count
    setProgress(ready,data.notices.total,L('논문 목록','Paper index'))
   })
-  await Promise.all([feeds,orgs])
+  const [, ,tldrMap]=await Promise.all([feeds,orgs,tldrs])
   const rows=chunks.flat()
   if(rows.length!==data.notices.total||rows.filter(p=>p.current).length!==data.latest.total)throw Error('Incomplete archive')
-  for(const p of rows)p.org=organizations[p.id]
+  for(const p of rows){p.org=organizations[p.id];if(tldrMap[p.id])p.tldr=tldrMap[p.id]}
   for(const p of data.first)Object.assign(rows[p.idx],{b:p.b,bHtml:p.bHtml})
   install(rows)
   archiveReady=true
@@ -186,6 +187,6 @@ function waitForDetails(words,cutoff,n){
 function matchesWords(p,words){
  if(!words[0])return true
  const meta=p.search??=[p.id,p.t,(p.tHtml||'').replace(/<[^>]*>/g,''),...groups[p.g].slice(0,2),
-  ...data.fields[p.g][p.sub],...p.tags,...(p.org?.top.flatMap(([name])=>[name,shortNames.get(name)||''])||[])].join(' ').toLowerCase()
+  ...data.fields[p.g][p.sub],...p.tags,...(p.tldr||[]),...(p.org?.top.flatMap(([name])=>[name,shortNames.get(name)||''])||[])].join(' ').toLowerCase()
  return words.every(w=>meta.includes(w)||p.bodySearch?.includes(w))
 }
