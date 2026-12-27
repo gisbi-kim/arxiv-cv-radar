@@ -80,4 +80,6 @@ An empty or repeated feed preserves all earlier notices. The [last check](data/c
 
 For a manual update, choose **Run workflow** on `main`. Keep **Read the current cs.CV feed** selected to refresh the feed and OpenAlex data. Select the second option to check PDF bylines too. Clear both options to redeploy the committed data unchanged.
 
+The workflow pins the GitHub Actions it calls to release commits that support Node.js 24. When upgrading an action, update the commit and its version comment together, then run a manual deployment to verify the change.
+
 Thank you to arXiv for use of its open access interoperability. This independent project is unaffiliated with arXiv.
