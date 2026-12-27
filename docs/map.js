@@ -14,8 +14,14 @@ function loadPoints(){
  if(!pointPromise){
   pointPromise=Promise.resolve(earlyPoints).then(points=>points||payload(data.pointFile)).then(points=>{
    const n=data.mapCount
-   if(points.ids.length!==n||points.xy.length!==2*n||points.g.length!==n||points.dates.length!==n)throw Error('Incomplete points')
-   return {...points,nn:[],papers:new Map()}
+   const dates=new Array(n)
+   let offset=0
+   for(const [day,count] of points.dateRuns){
+    dates.fill(day,offset,offset+count)
+    offset+=count
+   }
+   if(points.ids.length!==n||points.xy.length!==2*n||points.g.length!==n||offset!==n)throw Error('Incomplete points')
+   return {...points,dates,nn:[],papers:new Map()}
   }).catch(()=>{
    pointPromise=null
    loadArchive()
@@ -35,7 +41,8 @@ function indexMap(graph){
  mapGrid=Array.from({length:MAP_GRID*MAP_GRID},()=>[])
  const cell=value=>Math.max(0,Math.min(MAP_GRID-1,Math.floor(value/10000*MAP_GRID)))
  for(let i=0;i<graph.ids.length;i++){
-  mapById.set(graph.ids[i],i)
+  // Direct navigation uses grid hits. Only filters need a reverse index of every ID.
+  if(!graph.papers)mapById.set(graph.ids[i],i)
   mapGrid[cell(graph.xy[i*2+1])*MAP_GRID+cell(graph.xy[i*2])].push(i)
  }
  mapData=graph
@@ -86,6 +93,15 @@ function openMapAbstract(){
  $('detail').showModal()
  syncLink()
  loadArchive()
+}
+
+function pointIndex(id){
+ if(!id||!mapData)return
+ if(!mapById.has(id)&&mapData.papers){
+  const i=mapData.ids.indexOf(id)
+  if(i>=0)mapById.set(id,i)
+ }
+ return mapById.get(id)
 }
 
 function mapPaperLookup(){
@@ -173,7 +189,7 @@ function flyToPaper(id){
   return
  }
  if(!mapData||!mapById)return
- const idx=mapById.get(id)
+ const idx=pointIndex(id)
  if(idx==null)return
  mapAnimateCam(mapData.xy[idx*2],mapData.xy[idx*2+1],Math.max(mapCam.zoom,4.5),460)
  updateMapInspector()
@@ -280,6 +296,7 @@ function drawMapCanvas(){
 
  const inactive=[]
  const buckets=new Map()
+ const areaBuckets=[]
  const centroids=Array.from({length:groups.length},()=>({xs:[],ys:[]}))
 
  let minT=Infinity,maxT=-Infinity
@@ -307,10 +324,19 @@ function drawMapCanvas(){
    centroids[g].xs.push(sx)
    centroids[g].ys.push(sy)
   }
-  const color=mapColorMode==='time'?mapRecencyColor(mapData.dates?.[i]||pMap.get(pid).d,minT,spanT):groups[g][2]
-  let arr=buckets.get(color)
-  if(!arr){arr=[];buckets.set(color,arr)}
-  arr.push(sx,sy)
+  if(mapColorMode==='area'){
+   if(!areaBuckets[g]){
+    const color=groups[g][2]
+    areaBuckets[g]=buckets.get(color)||[]
+    buckets.set(color,areaBuckets[g])
+   }
+   areaBuckets[g].push(sx,sy)
+  }else{
+   const color=mapRecencyColor(mapData.dates?.[i]||pMap.get(pid).d,minT,spanT)
+   let arr=buckets.get(color)
+   if(!arr){arr=[];buckets.set(color,arr)}
+   arr.push(sx,sy)
+  }
  }
 
  if(inactive.length){
@@ -619,6 +645,7 @@ function bindMapEvents(){
    const hit=mapFindNearest(e.clientX-rect.left,e.clientY-rect.top,rect.width,rect.height)
    if(hit>=0){
     mapSelectedId=mapData.ids[hit]
+    mapById.set(mapSelectedId,hit)
     updateMapInspector()
     scheduleMapDraw()
    }
@@ -696,7 +723,7 @@ async function renderMap(rows){
  indexMap(graph)
  mapState.paperById=direct?graph.papers:mapPaperLookup()
  mapHoverIdx=-1
- if(mapPendingFlyId&&mapById.has(mapPendingFlyId)){
+ if(mapPendingFlyId&&pointIndex(mapPendingFlyId)!=null){
   const targetId=mapPendingFlyId
   mapPendingFlyId=''
   mapSelectedId=targetId
@@ -707,7 +734,7 @@ async function renderMap(rows){
   updateMapInspector()
   mapAnimateCam(mapData.xy[idx*2],mapData.xy[idx*2+1],4.5,460)
  }else{
-  if(mapSelectedId&&(!mapById.has(mapSelectedId)||(isFiltered&&!mapState.activeIds.has(mapSelectedId))))mapSelectedId=''
+  if(mapSelectedId&&(pointIndex(mapSelectedId)==null||(isFiltered&&!mapState.activeIds.has(mapSelectedId))))mapSelectedId=''
   const filterChanged=filterKey!==mapLastFilterKey
   if(filterChanged){
    const hadPrev=mapLastFilterKey!==''

@@ -16,7 +16,7 @@ Explore computer vision and pattern recognition announcements, compare versions 
 
 [Open the map](https://gisbi-kim.github.io/arxiv-cv-radar/?lang=ko&view=map&size=1000&names=group). The page size applies to the feed. The unfiltered map shows every paper with coordinates, including papers outside the first page.
 
-[The map build](map-index.cjs) preserves the point order and coordinates in [map.json](map.json). The [early request](docs/preload.js) loads positions, IDs, areas and dates alongside the HTML. A hover loads one block of up to 128 cards. Selecting a paper loads any missing blocks for its neighbors. Filters, full abstracts and other tabs load the archive on demand. If the small files fail, the site can use the full archive and graph. The original graph download is unchanged.
+[The map build](map-index.cjs) preserves the point order and coordinates in [map.json](map.json). The [early request](docs/preload.js) loads positions, IDs, areas and dates alongside the HTML. Consecutive points with the same date share one date entry. The direct map indexes clicks by position and builds reverse ID lookups as needed. A hover loads one block of up to 128 cards. Selecting a paper loads any missing blocks for its neighbors. Filters, full abstracts and other tabs load the archive on demand. If the small files fail, the site can use the full archive and graph. The original graph download is unchanged.
 
 To check a cold load, disable the browser cache and open the link above. The initial network requests should contain the HTML and a single `points-*` file. Check zoom, hover, the six neighbors and the abstract. [The map check](check-map.cjs) compares every generated point and card with the graph and archive, including the gzip copies.
 

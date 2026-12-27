@@ -16,7 +16,8 @@ function load(file){
 const graph=JSON.parse(readFileSync('map.json','utf8'))
 assert.deepEqual(load(data.mapFile),graph,'Map download differs from source')
 const {ids,xy,model,dim,nn}=graph
-const {g,dates,...points}=load(data.pointFile)
+const {g,dateRuns,...points}=load(data.pointFile)
+const dates=dateRuns.flatMap(([day,count])=>Array(count).fill(day))
 assert.deepEqual(points,{ids,xy,model,dim},'Point data must preserve the graph order')
 assert.equal(new Set(ids).size,ids.length)
 assert.equal(data.mapCount,ids.length)
