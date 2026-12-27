@@ -465,7 +465,20 @@ function updateMapInspector(){
    '</p><ul><li>'+L('점을 클릭하면 가장 친밀한 상위 6편과 연결선이 표시됩니다.','Click any dot to reveal its top 6 hyperspace neighbors and affinity arcs.')+
    '</li><li>'+L('마우스 휠로 확대·축소, 드래그로 이동할 수 있습니다.','Scroll to zoom and drag to pan.')+
    '</li><li>'+L('왼쪽 검색·분야·기관 필터를 바꾸면 해당 논문의 위치가 밝게 강조됩니다.','Use filters on the left to spotlight matching papers across the universe.')+
-   '</li></ul><div class="map-stat-pill">'+L('표시 중 ','Highlighted ')+'<b>'+number(shown)+'</b> / '+number(total)+L('편',' papers')+'</div></div>'
+   '</li></ul><div class="map-stat-pill">'+L('표시 중 ','Highlighted ')+'<b>'+number(shown)+'</b> / '+number(total)+L('편',' papers')+'</div>'+
+   '<div class="map-dl-card"><h5>'+L('⬇ 데이터 다운로드','⬇ Download Data')+'</h5>'+
+    '<a class="map-dl-item" href="./'+data.mapFile+'" download="arxiv-cv-map-qwen3-4b.json">'+
+     '<div class="map-dl-item-head"><span>'+L('지도 데이터 JSON','Map Data JSON')+'</span><span class="map-dl-size">5.8 MB</span></div>'+
+     '<div class="map-dl-meta">'+number(total)+L('편 · ids / xy (UMAP 2D) / nn (Top-6)',' papers · ids / xy (UMAP 2D) / nn (Top-6)')+'</div>'+
+     '<div class="map-dl-desc">'+L('UMAP 2D 좌표와 2560D 코사인 기반 상위 6개 유사 논문 그래프입니다.','UMAP 2D coordinates and exact 2560D top-6 cosine neighbor graph.')+'</div>'+
+    '</a>'+
+    '<a class="map-dl-item" href="https://github.com/gisbi-kim/arxiv-cv-radar/releases/download/embeddings-qwen3-4b/cv_qwen3_embedding_4b.npz" target="_blank" rel="noopener">'+
+     '<div class="map-dl-item-head"><span>'+L('전체 임베딩 (.npz)','Full Embeddings (.npz)')+'</span><span class="map-dl-size">382.6 MB</span></div>'+
+     '<div class="map-dl-meta">'+number(total)+' × '+modelDim+' · float16 · L2 norm</div>'+
+     '<div class="map-dl-desc">'+L('제목+초록 '+modelName+' 원본 벡터(embeddings)와 매칭 arXiv ID(ids) 배열입니다.','Raw '+modelName+' title+abstract vectors (embeddings) and aligned arXiv IDs (ids).')+'</div>'+
+     '<code class="map-dl-code">d = np.load("cv_qwen3_embedding_4b.npz")</code>'+
+    '</a>'+
+   '</div></div>'
   return
  }
  const pid=mapData.ids[selIdx]
@@ -603,8 +616,8 @@ async function renderMap(rows){
   '</div>'+
   (missing.size?btn(L('좌표 없는 논문 '+number(missing.size)+'편 · 피드 보기',number(missing.size)+' without coordinates · View feed'),'view=0;render()',false,'chip'):'')+
   '<div class="map-dl-group">'+
-   '<a class="chip map-dl-btn" href="./'+data.mapFile+'" download="arxiv-cv-map-qwen3-4b.json" title="'+L('UMAP 2D 좌표 및 Top-6 유사 논문 그래프 JSON 다운로드 (약 5.8 MB)','Download UMAP 2D coordinates and Top-6 neighbor graph JSON (~5.8 MB)')+'">'+L('⬇ 지도 JSON','⬇ Map JSON')+'</a>'+
-   '<a class="chip map-dl-btn" href="https://github.com/gisbi-kim/arxiv-cv-radar/releases/download/embeddings-qwen3-4b/cv_qwen3_embedding_4b.npz" target="_blank" rel="noopener" title="'+L('전체 2560차원 Qwen3-Embedding-4B 벡터 + arXiv ID 다운로드 (float16, 383 MB)','Download full 2560D Qwen3-Embedding-4B vectors + arXiv IDs (float16, 383 MB)')+'">'+L('⬇ 2560D (.npz)','⬇ 2560D (.npz)')+'</a>'+
+   '<a class="chip map-dl-btn" href="./'+data.mapFile+'" download="arxiv-cv-map-qwen3-4b.json" title="'+L('UMAP 2D 좌표 및 Top-6 유사 논문 그래프 JSON 다운로드 (77,390편, 5.8 MB)','Download UMAP 2D coordinates and Top-6 neighbor graph JSON (77,390 papers, 5.8 MB)')+'">'+L('⬇ 지도 JSON (5.8 MB)','⬇ Map JSON (5.8 MB)')+'</a>'+
+   '<a class="chip map-dl-btn" href="https://github.com/gisbi-kim/arxiv-cv-radar/releases/download/embeddings-qwen3-4b/cv_qwen3_embedding_4b.npz" target="_blank" rel="noopener" title="'+L('전체 Qwen3-Embedding-4B 벡터 + arXiv ID 다운로드 (77,390×2560, float16, 382.6 MB)','Download full Qwen3-Embedding-4B vectors + arXiv IDs (77,390×2560, float16, 382.6 MB)')+'">'+L('⬇ 77,390×2560 · 383 MB (.npz)','⬇ 77,390×2560 · 383 MB (.npz)')+'</a>'+
   '</div>'+
   '<span class="map-meta-badge">'+(mapData?.model||'Qwen3-Embedding-4B')+' · '+(mapData?.dim||2560)+'D → UMAP 2D · '+number(shown)+' / '+number(total)+L('편',' papers')+'</span>'+
   '</div>'+
