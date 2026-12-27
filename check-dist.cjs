@@ -29,6 +29,18 @@ const summaryMap=snapshot.summaryFile?load(snapshot.summaryFile):{}
 for(const [id,pair] of Object.entries(summaryMap)){
  assert.ok(Array.isArray(pair)&&pair.length===2&&pair.every(s=>typeof s==='string'&&s.length>0),'Invalid summary for '+id)
 }
+if(snapshot.authorSearchFile){
+ const an=load(snapshot.authorSearchFile)
+ for(const [id,names] of Object.entries(an)){
+  assert.ok(typeof names==='string'&&names.length>0,'Invalid author names for '+id)
+ }
+}
+if(snapshot.mapFile){
+ const m=load(snapshot.mapFile)
+ assert.match(m.model,/^Qwen3-Embedding-/)
+ assert.equal(m.ids.length*2,m.xy.length)
+ assert.equal(m.ids.length,m.nn.length)
+}
 const bylines=new Set()
 for(const [index,file] of snapshot.peopleFiles.entries()){
  for(const [id,i,list] of load(file)){

@@ -1,7 +1,10 @@
 // Fetch the small feed index first. A paper needs only its own month's
 // abstracts. Author drill-down loads only the selected institution's bucket.
+const foldText=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const parseQuery=raw=>foldText(raw).replace(/[,;()]+/g,' ').trim().split(/\s+/).filter(Boolean)
+const wordMatches=(hay,w)=>{if(!hay)return false;if(hay.includes(w))return true;const wc=w.replace(/[-_.'’]+/g,'');return wc.length>=2&&wc!==w&&hay.includes(wc)}
 const inFlight=new Map(),recentBodies=new Map(),indexed=new Set(),loadedAuthors=new Set()
-let organizations={},groups=[],job=null
+let organizations={},groups=[],job=null,authorNamesLoaded=false
 function payload(file){
  if(inFlight.has(file))return inFlight.get(file)
  const request=(async()=>{
@@ -132,13 +135,30 @@ async function loadPeople(n){
  }
  loadedAuthors.add(n)
 }
+async function loadAuthorNames(){
+ if(authorNamesLoaded||!data.authorSearchFile){authorNamesLoaded=true;return}
+ const map=await payload(data.authorSearchFile)
+ const norm=new Map()
+ for(const [id,raw] of Object.entries(map)){
+  const low=foldText(raw)
+  const noHyphen=low.replace(/[-.'’]+/g,'')
+  const compact=low.split(',').map(n=>n.replace(/[\s\-.'’]+/g,'')).join(' ')
+  norm.set(id,low+' '+noHyphen+' '+compact)
+ }
+ for(const p of records){
+  const s=norm.get(p.id)
+  if(s)p.authorSearch=s
+ }
+ authorNamesLoaded=true
+}
 // Finish the requested portion before displaying any filtered totals.
 function waitForDetails(words,cutoff,n){
  const requested=rankFilters.filter(f=>f.author||(view===2&&report===4&&!f.country)).map(f=>bylineBucket(f.author?f.org:f.key))
  const buckets=[...new Set(requested)].filter(k=>!loadedAuthors.has(k))
+ const needAuthors=!!(words[0]&&data.authorSearchFile&&!authorNamesLoaded)
  const selected=words[0]?data.files.filter(f=>(!month||f.period.startsWith(month))&&(!date||date.startsWith(f.period))&&(!days||f.period>=cutoff.slice(0,7))):[]
  const monthsToRead=selected.filter(f=>!indexed.has(f.period))
- if(!buckets.length&&!monthsToRead.length){
+ if(!buckets.length&&!monthsToRead.length&&!needAuthors){
   if(job)job.cancel=true
   $('progress').hidden=true
   $('retry').hidden=true
@@ -155,7 +175,7 @@ function waitForDetails(words,cutoff,n){
  }
  const active={key:selected.map(f=>f.period).join(','),cancel:false}
  job=active
- const tasks=[...buckets.map(i=>()=>loadPeople(i)),...monthsToRead.map(f=>()=>indexMonth(f))]
+ const tasks=[...(needAuthors?[()=>loadAuthorNames()]:[]),...buckets.map(i=>()=>loadPeople(i)),...monthsToRead.map(f=>()=>indexMonth(f))]
  let complete=0
  function progress(){
   const wait=$('waiting')
@@ -186,7 +206,7 @@ function waitForDetails(words,cutoff,n){
 }
 function matchesWords(p,words){
  if(!words[0])return true
- const meta=p.search??=[p.id,p.t,(p.tHtml||'').replace(/<[^>]*>/g,''),...groups[p.g].slice(0,2),
-  ...data.fields[p.g][p.sub],...p.tags,...(p.tldr||[]),...(p.org?.top.flatMap(([name])=>[name,shortNames.get(name)||''])||[])].join(' ').toLowerCase()
- return words.every(w=>meta.includes(w)||p.bodySearch?.includes(w))
+ const meta=p.search??=foldText([p.id,p.t,p.t.replace(/[-_]+/g,''),(p.tHtml||'').replace(/<[^>]*>/g,''),...groups[p.g].slice(0,2),
+  ...data.fields[p.g][p.sub],...p.tags,...(p.tldr||[]),...(p.org?.top.flatMap(([name])=>[name,shortNames.get(name)||''])||[])].join(' '))
+ return words.every(w=>wordMatches(meta,w)||wordMatches(p.bodySearch,w)||wordMatches(p.authorSearch,w))
 }

@@ -55,7 +55,7 @@ for(const [id,org] of entries){
 }
 // Store bylines separately, fetched only for a selected institution or author.
 // One institution always maps to the same bucket, including name aliases.
-const orgNames=[],dictionary=new Map(),links={},bylines=Array.from({length:64},()=>[])
+const orgNames=[],dictionary=new Map(),links={},authorNames={},bylines=Array.from({length:64},()=>[])
 for(const [id,org] of entries){
  const pairs=org.top.map(([name,n],i)=>{
   const key=JSON.stringify([name,org.countries[i]])
@@ -66,15 +66,22 @@ for(const [id,org] of entries){
   return [dictionary.get(key),n]
  })
  links[id]=[org.source,org.covered,org.total,org.pdf?1:0,pairs]
+ const seenNames=new Set(),names=[]
  org.people?.forEach((list,i)=>{
   const key=institutionKey(org,i)
-  for(const person of list)person[1]=person[1]||identities.get(key+'|'+nameKey(person[0]))||'name:'+nameKey(person[0])
+  for(const person of list){
+   person[1]=person[1]||identities.get(key+'|'+nameKey(person[0]))||'name:'+nameKey(person[0])
+   if(!seenNames.has(person[0])){seenNames.add(person[0]);names.push(person[0])}
+  }
   if(list.length)bylines[bylineBucket(key)].push([id,i,list])
  })
+ if(names.length)authorNames[id]=names.join(', ')
  delete org.people
 }
 const orgFile=emit('institutions',[orgNames,links])
 const summaryFile=emit('summaries',summaries)
+const authorSearchFile=emit('author-names',authorNames)
+const mapFile=fs.existsSync('map.json')?emit('map',JSON.parse(read('map.json'))):''
 const peopleFiles=bylines.map((items,i)=>emit('authors-'+i,items))
 for(const code of regions){
  if(!/^[A-Z]{2}$/.test(code))throw Error('Invalid region code')
@@ -124,9 +131,9 @@ const stats=rows=>{
  return {total:rows.length,week,last,counts,children}
 }
 const origin={from:manifest.from_kst,through:manifest.through_kst,notices:manifest.notices,ids:manifest.ids,versions:manifest.versions,days:manifest.days}
-const snapshot={groups,fields,tags,kinds,checked,feed,origin,first,months,files,orgFile,summaryFile,peopleFiles,latest:stats(unique),notices:stats(papers)}
+const snapshot={groups,fields,tags,kinds,checked,feed,origin,first,months,files,orgFile,summaryFile,authorSearchFile,...(mapFile?{mapFile}:{}),peopleFiles,latest:stats(unique),notices:stats(papers)}
 const safe=JSON.stringify(snapshot).replaceAll('<','\\u003c')
-const scripts=['regions.js','rankings.js','links.js','archive.js','app.js'].map(doc).join('\n')
+const scripts=['regions.js','rankings.js','links.js','archive.js','map.js','app.js'].map(doc).join('\n')
 const html=doc('index.html')
  .replace('<link rel="stylesheet" href="styles.css?v=3">',()=>'<style>'+doc('styles.css')+'</style>')
  .replace('<!--BOOT-->',()=>'<script id="snapshot" type="application/json">'+safe+'</script><script>'+scripts+'</script>')
@@ -134,6 +141,6 @@ if(!html.includes('id="snapshot"')||html.includes('rel="stylesheet"'))throw Erro
 fs.writeFileSync(out+'index.html',html)
 // Only remove previously generated, content-addressed files from this build directory.
 for(const f of fs.readdirSync(out)){
- if(/^(?:feed-\d{4}-\d{2}|abstracts-\d{4}-\d{2}|institutions|summaries|authors-\d+)-[a-f0-9]{16}\.json(?:\.gz)?$/.test(f)&&!outputs.has(f.replace(/\.gz$/,'')))fs.unlinkSync(out+f)
+ if(/^(?:feed-\d{4}-\d{2}|abstracts-\d{4}-\d{2}|institutions|summaries|author-names|map|authors-\d+)-[a-f0-9]{16}\.json(?:\.gz)?$/.test(f)&&!outputs.has(f.replace(/\.gz$/,'')))fs.unlinkSync(out+f)
 }
 console.log('First page bytes',Buffer.byteLength(html),'papers',unique.length,'notices',papers.length,'months',months.length,'institutions available',entries.length)
