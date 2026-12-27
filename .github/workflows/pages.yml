@@ -29,6 +29,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A queued deployment must include updates saved by the previous run.
+          ref: main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -36,11 +39,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Check tools and examples
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          python -m unittest
-          node test.cjs
-          for file in docs/*.js *.cjs; do node --check "$file"; done
+        run: bash .github/verify.sh tools
       - name: Read the public feed
         if: github.event_name == 'schedule' || inputs.refresh
         run: |
@@ -53,21 +52,10 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check pymupdf==1.27.2
           python pdf_affiliations.py
-      - name: Check the full snapshot and build the site
-        run: |
-          python archive.py
-          node --max-old-space-size=4096 build.cjs
-          node check-dist.cjs
-      - name: Save validated archive and affiliation updates
-        if: github.event_name == 'schedule' || inputs.refresh || inputs.inspect_pdfs
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/checked.json data/summary-versions.json data/papers/*.jsonl affiliations.json pdf-checked.json
-          if ! git diff --cached --quiet; then
-            git commit -m 'Refresh the cs.CV archive and paper affiliations'
-            git push origin HEAD:main
-          fi
+      - name: Validate and build against current main, then save any data updates
+        env:
+          SAVE_UPDATES: ${{ github.event_name == 'schedule' || inputs.refresh || inputs.inspect_pdfs }}
+        run: bash .github/publish.sh
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist

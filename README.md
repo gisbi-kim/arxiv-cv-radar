@@ -77,6 +77,8 @@ Open [localhost](http://127.0.0.1:8873/?lang=ko&size=1000&names=group). Test a s
 
 An empty or repeated feed preserves all earlier notices. The [last check](data/checked.json) can be later than the last announcement. If the feed request fails twice or validation fails, the previous site stays live. Check the [scheduled runs](https://github.com/gisbi-kim/arxiv-cv-radar/actions/workflows/pages.yml?query=event%3Aschedule) and retry before the feed rolls over to avoid gaps.
 
+Queued deployments check out the current `main`. If a site edit arrives during data collection, the [publishing step](.github/publish.sh) keeps the downloaded records, incorporates the edit and [rechecks the build](.github/verify.sh). It allows up to three attempts to save a fast-forward update. If another writer changes the underlying archive, the run stops to protect that data.
+
 [OpenAlex enrichment](affiliations.py) checks up to 800 recent gaps and rotates through 1,200 older ones. Each daily run also tries to resolve up to 120 missing bylines using [arXiv HTML and PDF first pages](pdf_affiliations.py). The [checked IDs](pdf-checked.json) help avoid repeated downloads. This heuristic can miss scans, unfamiliar institutions and ambiguous affiliation markers. If this step fails, the daily run still validates the archive and publishes the feed.
 
 For a manual update, choose **Run workflow** on `main`. Keep **Read the current cs.CV feed** selected to refresh the feed and OpenAlex data. Select the second option to check arXiv HTML and PDF bylines too. Clear both options to redeploy the committed data unchanged.
