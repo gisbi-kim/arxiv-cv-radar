@@ -321,7 +321,7 @@ $('about').onclick=()=>{
   '<div class="source-copy"><h2>arXiv Computer Vision Radar</h2><h3>'+L('수집 범위','Coverage')+'</h3><p>'+
   L(d.from+'부터 '+d.through+'까지 구독 채널에 도착한 cs.CV 공지 '+counts+'건을 모았습니다. 논문 '+ids+'편의 버전 '+versions+'개가 포함됩니다. 이후에는 arXiv 공식 RSS에서 새 공지를 추가합니다. 채널에 도착하지 않았거나 피드에서 빠진 공지는 누락될 수 있습니다.',
     'The initial collection contains '+counts+' cs.CV announcements received from '+d.from+' to '+d.through+', spanning '+versions+' versions of '+ids+' papers. Later additions come from the official arXiv feed. Gaps in delivery or feed availability can leave out announcements.')+
-  '</p><p>'+L('수집일은 한국 시간 기준 채널 수신일 또는 피드 발행일입니다. 상단의 확인 시각과 최근 공지일은 다를 수 있습니다.','Dates use the receipt or feed publication day in Korea. The last check may be later than the most recent notice.')+
+  '</p><p>'+L('매일 한국 시간 오후 3시 17분에 피드를 확인하도록 예약돼 있습니다. 상단의 확인 시각은 마지막으로 피드를 읽은 시각입니다. 수집일은 한국 시간 기준 채널 수신일 또는 피드 발행일입니다.','The daily feed check is scheduled for 15:17 KST. The header shows the last successful check. Collection dates use the day of receipt or feed publication in Korea.')+
   '</p><h3>'+L('검색과 분류','Search and classification')+'</h3><p>'+
   L('제목, 버전별 전체 초록, arXiv ID, 연구 분야, 태그, 상위 5개 소속기관에서 띄어 쓴 검색어를 모두 찾습니다. PDF 본문은 검색하지 않습니다. TL;DR은 해당 버전 초록에서 자동으로 고른 한 문장입니다. 키워드로 추정한 연구 분야와 세부 주제에는 오류가 있을 수 있습니다. 별표는 이 브라우저에만 저장됩니다.',
    'Every search term must match the title, version-specific abstract, arXiv ID, area, tags or top five institutions. PDF text is excluded. TL;DR selects one sentence from this version’s abstract. Keyword-based classification is approximate. Stars stay in this browser.')+

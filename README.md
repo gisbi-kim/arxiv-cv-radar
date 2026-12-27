@@ -34,7 +34,7 @@ The receipt record determines inclusion, announcement type and day. The launch b
 | --- | --- |
 | [Robotics companion](https://github.com/gisbi-kim/arxiv-ro-radar/tree/437aa8b53dad775675f32bc46eb7371f9e61d956) | Parallel cs.RO site with its own research topics, data and saved papers. |
 | [Computer vision baseline](snapshot.json) | Separate cs.CV corpus, bilingual taxonomy, monthly files, compact feed and on-demand abstracts and author lists. |
-| [Current collection](data/checked.json) | The public-feed refresh appends unseen ID/version/type combinations. It preserves the original snapshot and does not read subsequent Slack messages. |
+| [Daily collection](data/checked.json) | The daily refresh appends unseen ID/version/type combinations from the official cs.CV feed. It preserves the original snapshot and does not read subsequent Slack messages. |
 
 ## How to read the statistics
 
@@ -72,8 +72,12 @@ Open [localhost](http://127.0.0.1:8873/?lang=ko&size=1000&names=group). Test a s
 
 ## Refresh and publish
 
-Use [Publish cs.CV radar](https://github.com/gisbi-kim/arxiv-cv-radar/actions/workflows/pages.yml) on `main` for a manual refresh and Pages deployment. Enable **Read the current cs.CV feed** to run [sync.py](sync.py) and [affiliations.py](affiliations.py). Disable it to publish the committed data as-is. An empty [official RSS feed](https://rss.arxiv.org/rss/cs.CV) preserves history. The feed can roll over between refreshes, so some notices may be missed. The [last check](data/checked.json) can be later than the last recorded announcement.
+[Publish cs.CV radar](https://github.com/gisbi-kim/arxiv-cv-radar/actions/workflows/pages.yml) runs on `main` every day at **15:17 KST (06:17 UTC)**, matching the Robotics Radar schedule. GitHub may start a run late. The [workflow](.github/workflows/pages.yml) reads the [official cs.CV RSS feed](https://rss.arxiv.org/rss/cs.CV) with [sync.py](sync.py), refreshes affiliations, checks the archive and generated files, saves validated updates and deploys to GitHub Pages.
 
-The affiliation refresh checks up to 400 recent gaps and rotates through 600 older ones. Optional first-page extraction uses [pdf_affiliations.py](pdf_affiliations.py) and PyMuPDF 1.27.2 for up to 60 missing bylines. The checked IDs are recorded in [pdf-checked.json](pdf-checked.json). This heuristic can miss scans, unfamiliar institutions and ambiguous affiliation markers. The publishing workflow validates the data and build before saving changed records and deploying the site.
+An empty or repeated feed preserves all earlier notices. The [last check](data/checked.json) can be later than the last announcement. If the feed request fails twice or validation fails, the previous site stays live. Check the [scheduled runs](https://github.com/gisbi-kim/arxiv-cv-radar/actions/workflows/pages.yml?query=event%3Aschedule) and retry before the feed rolls over to avoid gaps.
+
+[OpenAlex enrichment](affiliations.py) checks up to 400 recent gaps and rotates through 600 older ones. Each daily run also checks up to 60 missing bylines with [first-page extraction](pdf_affiliations.py) and PyMuPDF 1.27.2. The [checked IDs](pdf-checked.json) prevent repeated downloads. This heuristic can miss scans, unfamiliar institutions and ambiguous affiliation markers. If the PDF step fails, the daily run still validates the archive and publishes the feed.
+
+For a manual update, choose **Run workflow** on `main`. Keep **Read the current cs.CV feed** selected to refresh the feed and OpenAlex data. Select the second option to check PDF bylines too. Clear both options to redeploy the committed data unchanged.
 
 Thank you to arXiv for use of its open access interoperability. This independent project is unaffiliated with arXiv.
