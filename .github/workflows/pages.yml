@@ -1,8 +1,7 @@
 name: Publish cs.CV radar
 on:
   schedule:
-    - cron: '17 1,2,3,5,9,17 * * *'
-    - cron: '43 13 * * *'
+    - cron: '27 6 * * *'
   workflow_dispatch:
     inputs:
       refresh:
@@ -47,7 +46,7 @@ jobs:
           python sync.py || (sleep 35 && python sync.py)
           python affiliations.py
       - name: Look for missing affiliations in arXiv HTML and PDFs
-        if: github.event.schedule == '43 13 * * *' || inputs.inspect_pdfs
+        if: github.event_name == 'schedule' || inputs.inspect_pdfs
         continue-on-error: ${{ github.event_name == 'schedule' }}
         timeout-minutes: 20
         run: |
