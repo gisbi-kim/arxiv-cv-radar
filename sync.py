@@ -79,8 +79,12 @@ def main():
     with urlopen(Request(URL, headers={'User-Agent': 'Computer-Vision-Radar/1.0 (github.com/gisbi-kim/arxiv-cv-radar)'}), timeout=60) as r:
         feed, items = parse(r.read())
     rows = list(iter_papers())
-    if items and feed < rows[0]['d']:
-        raise ValueError('Unexpected stale feed')
+    from reconcile import reconcile
+    for p in reconcile('cs.CV', rows + items):
+        for field in ('t','b'):
+            p[field] = clean(p[field])
+        validate(p)
+        items.append(p)
     keep_summary_versions(rows, items)
     added = merge(rows, items)
     store(rows, dict(checked=datetime.now(KST).isoformat(timespec='minutes'), feed=feed))

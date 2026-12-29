@@ -80,6 +80,12 @@ def verify_snapshot():
         file = PAPERS / item['name']
         # New announcements sort before the original snapshot in the last month.
         raw = file.read_bytes().replace(b'\r\n', b'\n')
+        # Backfilled listing dates can interleave with the original Slack
+        # snapshot. Exclude only the explicitly recorded supplemental rows.
+        if file.name == '2026-12.jsonl':
+            extra = set(Path('december-supplement.txt').read_text().splitlines())
+            raw = b''.join(line for line in raw.splitlines(keepends=True)
+                           if sha256(line).hexdigest() not in extra)
         original = raw[-item['bytes']:]
         if len(original) != item['bytes'] or sha256(original).hexdigest() != item['sha256']:
             raise ValueError(f'Historical record changed in {file}')
