@@ -84,7 +84,7 @@ Open [localhost](http://127.0.0.1:8873/?lang=ko&size=1000&names=group). Test a s
 
 [Publish cs.CV radar](https://github.com/gisbi-kim/arxiv-cv-radar/actions/workflows/pages.yml) runs on `main` seven times daily. GitHub may start a run late. The [workflow](.github/workflows/pages.yml) reads the [official cs.CV RSS feed](https://rss.arxiv.org/rss/cs.CV) with [sync.py](sync.py), refreshes affiliations, checks the archive and generated files, saves validated updates and deploys to GitHub Pages.
 
-An empty or repeated feed preserves all earlier notices. The [last check](data/checked.json) can be later than the last announcement. If the feed request fails twice or validation fails, the previous site stays live. Check the [scheduled runs](https://github.com/gisbi-kim/arxiv-cv-radar/actions/workflows/pages.yml?query=event%3Aschedule) and retry before the feed rolls over to avoid gaps.
+An empty or repeated feed preserves all earlier notices. The [last check](data/checked.json) can be later than the last announcement. If RSS fails, the listing check continues independently. When both sources fail, the previous site stays live. Check the [scheduled runs](https://github.com/gisbi-kim/arxiv-cv-radar/actions/workflows/pages.yml?query=event%3Aschedule) and retry before the feed rolls over to avoid gaps.
 
 Queued deployments check out the current `main`. If a site edit arrives during data collection, the [publishing step](.github/publish.sh) keeps the downloaded records, incorporates the edit and [rechecks the build](.github/verify.sh). It allows up to three attempts to save a fast-forward update. If another writer changes the underlying archive, the run stops to protect that data.
 

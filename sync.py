@@ -76,11 +76,15 @@ def keep_summary_versions(rows, items):
 
 def main():
     verify_snapshot()
-    with urlopen(Request(URL, headers={'User-Agent': 'Computer-Vision-Radar/1.0 (github.com/gisbi-kim/arxiv-cv-radar)'}), timeout=60) as r:
-        feed, items = parse(r.read())
+    try:
+        with urlopen(Request(URL, headers={'User-Agent': 'Computer-Vision-Radar/1.0 (github.com/gisbi-kim/arxiv-cv-radar)'}), timeout=60) as r:
+            feed, items = parse(r.read())
+    except (OSError, ValueError, ET.ParseError, AssertionError) as error:
+        print('::warning::RSS unavailable. Using arXiv listings:', type(error).__name__)
+        feed, items = json.loads(Path('data/checked.json').read_bytes())['feed'], []
     rows = list(iter_papers())
-    from reconcile import reconcile
-    for p in reconcile('cs.CV', rows + items):
+    from reconcile import recover
+    for p in recover('cs.CV', rows + items, bool(items)):
         for field in ('t','b'):
             p[field] = clean(p[field])
         validate(p)
